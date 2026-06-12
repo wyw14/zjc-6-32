@@ -13,6 +13,9 @@ build/
 .env.*
 !.env.example
 
+# Generated config
+client/config.js
+
 # Logs
 *.log
 logs/

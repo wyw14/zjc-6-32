@@ -1,13 +1,42 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
+
+const env = process.env.NODE_ENV || 'development';
+require('dotenv').config({ path: path.join(__dirname, `../.env.${env}`) });
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+const isProd = env === 'production';
+
+const staticDir = isProd
+  ? path.join(__dirname, '../dist')
+  : path.join(__dirname, '../client');
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../client')));
+
+if (!isProd) {
+  app.use((req, res, next) => {
+    generateClientConfig();
+    next();
+  });
+}
+
+app.use(express.static(staticDir));
+
+function generateClientConfig() {
+  const templatePath = path.join(__dirname, '../client/config.template.js');
+  const outputPath = path.join(__dirname, '../client/config.js');
+
+  if (fs.existsSync(templatePath)) {
+    let template = fs.readFileSync(templatePath, 'utf-8');
+    template = template.replace('{{API_BASE_URL}}', process.env.VITE_API_BASE_URL || '/api');
+    template = template.replace('{{NODE_ENV}}', env);
+    fs.writeFileSync(outputPath, template);
+  }
+}
 
 const CARD_PAIRS = 8;
 let leaderboard = [];
@@ -32,7 +61,7 @@ app.get('/api/shuffle', (req, res) => {
 
 app.post('/api/score', (req, res) => {
   const { time, playerName } = req.body;
-  
+
   if (typeof time !== 'number' || time <= 0) {
     return res.status(400).json({ error: '无效的成绩数据' });
   }
@@ -62,5 +91,11 @@ app.get('/api/leaderboard', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`服务器运行在 http://localhost:${PORT}`);
+  console.log('========================================');
+  console.log('  翻牌配对游戏服务器已启动');
+  console.log('========================================');
+  console.log(`  环境: ${env}`);
+  console.log(`  地址: http://localhost:${PORT}`);
+  console.log(`  静态目录: ${staticDir}`);
+  console.log('========================================');
 });

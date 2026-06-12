@@ -1,0 +1,24 @@
+{
+  "name": "memory-card-game",
+  "version": "1.0.0",
+  "description": "翻牌配对小游戏 - 前后端一体化项目",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development node scripts/build.js config && node server/server.js",
+    "start": "cross-env NODE_ENV=production node scripts/build.js config && node server/server.js",
+    "build": "cross-env NODE_ENV=production node scripts/build.js build",
+    "build:dev": "cross-env NODE_ENV=development node scripts/build.js build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "server:dev": "cross-env NODE_ENV=development node server/server.js",
+    "server:prod": "cross-env NODE_ENV=production node server/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "eslint": "^8.56.0"
+  }
+}

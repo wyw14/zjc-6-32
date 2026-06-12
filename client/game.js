@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = window.__CONFIG__?.API_BASE_URL || 'http://localhost:3000/api';
 
 const CARD_EMOJIS = {
   1: '🐶',
@@ -51,12 +51,12 @@ function resetGameState() {
   elapsedTime = 0;
   gameStarted = false;
   isProcessing = false;
-  
+
   if (timer) {
     clearInterval(timer);
     timer = null;
   }
-  
+
   updateTimerDisplay();
   movesEl.textContent = '0';
   matchedEl.textContent = '0/8';
@@ -88,19 +88,19 @@ function renderCards(cardIds) {
     card.className = 'card';
     card.dataset.id = cardId;
     card.dataset.index = index;
-    
+
     const cardBack = document.createElement('div');
     cardBack.className = 'card-face card-back';
-    
+
     const cardFront = document.createElement('div');
     cardFront.className = 'card-face card-front';
     cardFront.textContent = CARD_EMOJIS[cardId] || '❓';
-    
+
     card.appendChild(cardBack);
     card.appendChild(cardFront);
-    
+
     card.addEventListener('click', () => handleCardClick(card));
-    
+
     gameBoard.appendChild(card);
     cards.push(card);
   });
@@ -137,7 +137,7 @@ function unflipCard(card) {
 
 function checkMatch() {
   isProcessing = true;
-  
+
   const [card1, card2] = flippedCards;
   const id1 = parseInt(card1.dataset.id);
   const id2 = parseInt(card2.dataset.id);
@@ -150,7 +150,7 @@ function checkMatch() {
       matchedEl.textContent = `${matchedPairs}/8`;
       flippedCards = [];
       isProcessing = false;
-      
+
       if (matchedPairs === 8) {
         endGame();
       }
@@ -183,10 +183,10 @@ function updateTimerDisplay() {
 function endGame() {
   clearInterval(timer);
   timer = null;
-  
+
   finalTimeEl.textContent = timerEl.textContent;
   finalMovesEl.textContent = moves;
-  
+
   setTimeout(() => {
     winModal.classList.remove('hidden');
   }, 500);
@@ -209,7 +209,7 @@ async function submitScore() {
     });
 
     const data = await response.json();
-    
+
     if (data.success) {
       alert(`恭喜！你排名第 ${data.rank} 名！`);
       winModal.classList.add('hidden');
@@ -230,7 +230,7 @@ async function showLeaderboard() {
     console.error('获取排行榜失败:', error);
     leaderboardList.innerHTML = '<li>加载排行榜失败</li>';
   }
-  
+
   leaderboardModal.classList.remove('hidden');
 }
 
@@ -241,15 +241,15 @@ function renderLeaderboard(leaderboard) {
   }
 
   leaderboardList.innerHTML = '';
-  
+
   leaderboard.forEach((entry, index) => {
     const li = document.createElement('li');
     li.className = 'rank-item';
-    
+
     const minutes = Math.floor(entry.time / 60);
     const seconds = entry.time % 60;
     const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    
+
     li.innerHTML = `
       <span class="rank-name">
         <span class="rank">#${index + 1}</span>
@@ -257,7 +257,7 @@ function renderLeaderboard(leaderboard) {
       </span>
       <span class="time">${timeStr}</span>
     `;
-    
+
     leaderboardList.appendChild(li);
   });
 }
